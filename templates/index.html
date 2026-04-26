@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSurvey Pro — Collecte de données agricoles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & VARIABLES ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-deep: #0f2416;
+      --green-mid:  #1a3a26;
+      --green-light:#2d5a3d;
+      --green-soft: #4a8b62;
+      --amber:      #d4821a;
+      --amber-light:#f0a832;
+      --cream:      #f8f3e8;
+      --cream-dark: #ede5d0;
+      --text:       #1a1a1a;
+      --muted:      #5a5a4a;
+      --white:      #ffffff;
+      --error:      #c0392b;
+      --success:    #27ae60;
+      --radius:     10px;
+      --shadow:     0 4px 30px rgba(0,0,0,0.09);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--green-deep); border-bottom: 3px solid var(--amber);
+      padding: .9rem 2rem; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: .7rem; cursor: pointer; text-decoration: none; }
+    .logo-icon { width: 38px; height: 38px; background: var(--amber); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .logo-name { font-family: 'Playfair Display', serif; font-size: 1.35rem; color: #fff; font-weight: 700; }
+    .logo-tag  { font-size: .6rem; color: var(--amber-light); letter-spacing: .15em; text-transform: uppercase; display: block; }
+    .header-btns { display: flex; gap: .6rem; }
+    .hbtn { padding: .4rem .95rem; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 600; cursor: pointer; border: none; transition: .2s; }
+    .hbtn-outline { background: transparent; border: 1.5px solid var(--amber); color: var(--amber-light); }
+    .hbtn-outline:hover { background: var(--amber); color: var(--green-deep); }
+    .hbtn-solid  { background: var(--amber); color: var(--green-deep); }
+    .hbtn-solid:hover { background: var(--amber-light); }
+
+    /* ── VIEWS (SPA) ── */
+    .view { display: none; flex: 1; }
+    .view.active { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-mid) 55%, var(--green-light) 100%);
+      padding: 4rem 2rem 3rem; text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%234a8b62' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge { display: inline-block; padding: .28rem .9rem; background: var(--amber); color: var(--green-deep); border-radius: 20px; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1.2rem; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 5vw, 3rem); color: #fff; line-height: 1.15; margin-bottom: .9rem; position: relative; }
+    .hero h1 em { color: var(--amber-light); font-style: normal; }
+    .hero p { color: rgba(255,255,255,.72); font-size: 1rem; max-width: 520px; margin: 0 auto 2rem; line-height: 1.7; position: relative; }
+    .hero-stats { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; position: relative; }
+    .stat-n { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--amber-light); font-weight: 900; }
+    .stat-l { font-size: .72rem; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: .08em; }
+
+    /* ── CARDS / LAYOUT ── */
+    .main { max-width: 780px; margin: 0 auto; padding: 2.5rem 1rem; width: 100%; }
+    .card { background: var(--white); border-radius: 14px; padding: 2rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+    .card h2 { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--green-deep); margin-bottom: .3rem; }
+    .card-sub { color: var(--muted); font-size: .88rem; margin-bottom: 1.6rem; padding-bottom: 1.2rem; border-bottom: 2px solid var(--cream-dark); }
+
+    /* ── STEP PROGRESS ── */
+    .stepper { display: flex; gap: .4rem; margin-bottom: 2rem; background: var(--cream-dark); border-radius: 12px; padding: .45rem; }
+    .step-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .55rem .2rem; border-radius: 8px; cursor: default; transition: background .25s; }
+    .step-item.active { background: var(--green-deep); }
+    .step-item.done   { background: var(--green-soft); cursor: pointer; }
+    .step-icon  { font-size: 1.1rem; }
+    .step-label { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .step-item.active .step-label, .step-item.done .step-label { color: #fff; }
+
+    /* ── FORM ELEMENTS ── */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .grid1 { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+    .span2 { grid-column: 1/-1; }
+    .fg { display: flex; flex-direction: column; gap: .35rem; }
+    label { font-size: .8rem; font-weight: 600; color: var(--green-mid); }
+    label .req { color: var(--amber); }
+    input, select, textarea {
+      width: 100%; padding: .6rem .8rem; border: 2px solid var(--cream-dark); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: .88rem; color: var(--text); background: var(--cream);
+      transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--green-soft); background: #fff; box-shadow: 0 0 0 3px rgba(74,139,98,.13); }
+    input.err, select.err { border-color: var(--error); }
+    .err-msg { font-size: .73rem; color: var(--error); }
+    textarea { resize: vertical; min-height: 85px; }
+
+    /* ── CHECKBOX / RADIO ── */
+    .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .55rem; }
+    .chk { display: flex; align-items: center; gap: .45rem; padding: .45rem .65rem; border: 2px solid var(--cream-dark); border-radius: 8px; cursor: pointer; transition: .15s; background: var(--cream); }
+    .chk.on { border-color: var(--green-soft); background: rgba(74,139,98,.08); }
+    .chk:hover { border-color: var(--green-soft); }
+    .chk-box { width: 15px; height: 15px; border: 2px solid var(--cream-dark); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 9px; color: transparent; transition: .15s; }
+    .chk.on .chk-box { background: var(--green-soft); border-color: var(--green-soft); color: #fff; }
+    .chk span { font-size: .8rem; font-weight: 500; }
+    .radio-grp { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .rdo { padding: .4rem .85rem; border: 2px solid var(--cream-dark); border-radius: 20px; cursor: pointer; font-size: .83rem; font-weight: 500; transition: .15s; background: var(--cream); }
+    .rdo.on { border-color: var(--amber); background: rgba(212,130,26,.1); color: var(--amber); }
+    .rdo:hover { border-color: var(--amber); }
+
+    /* ── BUTTONS ── */
+    .btn { padding: .7rem 1.6rem; border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 700; cursor: pointer; border: none; transition: all .2s; display: inline-flex; align-items: center; gap: .4rem; }
+    .btn-back   { background: var(--cream-dark); color: var(--muted); }
+    .btn-back:hover { background: #d6d0be; }
+    .btn-next   { background: var(--green-deep); color: #fff; }
+    .btn-next:hover { background: var(--green-mid); transform: translateY(-1px); }
+    .btn-submit { background: var(--amber); color: var(--green-deep); }
+    .btn-submit:hover { background: var(--amber-light); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .6; cursor: default; transform: none; }
+    .btn-new    { background: var(--green-light); color: #fff; }
+    .form-nav   { display: flex; justify-content: space-between; align-items: center; }
+    .step-counter { font-size: .8rem; color: var(--muted); }
+
+    /* ── SUCCESS ── */
+    .success-wrap { text-align: center; padding: 2.5rem 1.5rem; }
+    .success-icon-wrap { width: 70px; height: 70px; background: linear-gradient(135deg, var(--green-soft), var(--green-deep)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.1rem; margin: 0 auto 1.2rem; }
+    .success-wrap h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--green-deep); margin-bottom: .5rem; }
+    .success-wrap p  { color: var(--muted); margin-bottom: 1.75rem; line-height: 1.65; }
+    .ref-box { background: var(--cream); border: 2px dashed var(--amber); border-radius: 10px; padding: 1rem; max-width: 280px; margin: 0 auto 2rem; }
+    .ref-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+    .ref-code  { font-family: 'Playfair Display', serif; font-size: 1.35rem; color: var(--amber); font-weight: 700; }
+    .success-btns { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+
+    /* ── DASHBOARD ── */
+    .dash-wrap { max-width: 920px; margin: 0 auto; padding: 2rem 1rem; }
+    .dash-top  { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem; }
+    .dash-top h2 { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--green-deep); }
+    .dash-top p  { color: var(--muted); font-size: .88rem; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: .9rem; margin-bottom: 1.75rem; }
+    .kpi { background: var(--white); border-radius: 12px; padding: 1.2rem; box-shadow: 0 2px 12px rgba(0,0,0,.06); border-left: 4px solid var(--amber); }
+    .kpi-v { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--green-deep); font-weight: 700; line-height: 1; }
+    .kpi-l { font-size: .73rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: .3rem; }
+    .table-card { background: var(--white); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .table-head { padding: 1.1rem 1.4rem; border-bottom: 2px solid var(--cream-dark); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem; }
+    .table-head h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--green-deep); }
+    .search-inp { padding: .45rem .8rem; border: 2px solid var(--cream-dark); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: .83rem; outline: none; width: 210px; background: var(--cream); transition: border-color .2s; }
+    .search-inp:focus { border-color: var(--green-soft); }
+    table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    th { padding: .7rem .9rem; text-align: left; background: var(--cream); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+    td { padding: .85rem .9rem; border-top: 1px solid var(--cream-dark); }
+    tr:hover td { background: rgba(248,243,232,.5); }
+    .tag { display: inline-block; padding: .18rem .55rem; border-radius: 12px; font-size: .7rem; font-weight: 700; background: rgba(74,139,98,.12); color: var(--green-light); margin: 1px; }
+    .btn-del { padding: .28rem .55rem; background: rgba(192,57,43,.1); color: var(--error); border: none; border-radius: 6px; cursor: pointer; font-size: .78rem; font-weight: 700; transition: background .15s; }
+    .btn-del:hover { background: rgba(192,57,43,.22); }
+    .table-empty { padding: 3rem; text-align: center; color: var(--muted); }
+    .table-empty .ei { font-size: 2.5rem; margin-bottom: .7rem; }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FOOTER ── */
+    footer { background: var(--green-deep); color: rgba(255,255,255,.45); text-align: center; padding: 1.1rem; font-size: .76rem; margin-top: auto; }
+    footer span { color: var(--amber-light); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .fade { animation: fadeUp .4s ease; }
+
+    /* ── TOAST ── */
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; padding: .75rem 1.25rem; border-radius: 10px; font-size: .85rem; font-weight: 600; color: #fff; z-index: 999; transform: translateY(80px); opacity: 0; transition: all .3s; pointer-events: none; }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok  { background: var(--success); }
+    #toast.err { background: var(--error); }
+
+    @media (max-width: 600px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .grid2 .span2 { grid-column: 1; }
+      header { padding: .7rem 1rem; }
+      .logo-name { font-size: 1.1rem; }
+      .hero { padding: 2.5rem 1rem 2rem; }
+      .hero-stats { gap: 1.5rem; }
+      table { font-size: .77rem; }
+      th, td { padding: .65rem .6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <a class="logo" onclick="showView('home')">
+    <div class="logo-icon">🌱</div>
+    <div>
+      <div class="logo-name">AgroSurvey Pro</div>
+      <span class="logo-tag">Collecte de données agricoles</span>
+    </div>
+  </a>
+  <div class="header-btns">
+    <button class="hbtn hbtn-solid"    onclick="startForm()">+ Nouvelle enquête</button>
+    <button class="hbtn hbtn-outline"  onclick="showDashboard()">📊 Tableau de bord</button>
+  </div>
+</header>
+
+<!-- ═══════════════ VIEW : HOME ═══════════════ -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="hero-badge">🌍 Cameroun — Secteur Agricole</div>
+    <h1>Collectez. Analysez.<br><em>Transformez l'agriculture.</em></h1>
+    <p>Plateforme de collecte de données sur les exploitations agricoles familiales pour améliorer les politiques de développement rural au Cameroun.</p>
+    <div class="hero-stats">
+      <div><div class="stat-n" id="h-total">—</div><div class="stat-l">Enquêtes</div></div>
+      <div><div class="stat-n" id="h-surface">—</div><div class="stat-l">Hectares</div></div>
+      <div><div class="stat-n" id="h-regions">—</div><div class="stat-l">Régions</div></div>
+      <div><div class="stat-n" id="h-emplois">—</div><div class="stat-l">Emplois</div></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="card fade" style="text-align:center;padding:3rem 2rem">
+      <div style="font-size:2.8rem;margin-bottom:.9rem">📋</div>
+      <h2 style="margin-bottom:.5rem">Commencer une enquête terrain</h2>
+      <p style="color:var(--muted);margin-bottom:2rem;line-height:1.7">Formulaire en 4 étapes · environ 5 minutes<br>Données enregistrées en base sécurisée</p>
+      <button class="btn btn-next" onclick="startForm()">Démarrer l'enquête →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ VIEW : FORM ═══════════════ -->
+<div class="view" id="view-form">
+  <div class="main fade">
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step-item active" id="st1" onclick="goStep(1)"><span class="step-icon">👤</span><span class="step-label">Exploitant</span></div>
+      <div class="step-item"        id="st2" onclick="goStep(2)"><span class="step-icon">🌿</span><span class="step-label">Exploitation</span></div>
+      <div class="step-item"        id="st3" onclick="goStep(3)"><span class="step-icon">🌾</span><span class="step-label">Production</span></div>
+      <div class="step-item"        id="st4" onclick="goStep(4)"><span class="step-icon">⚡</span><span class="step-label">Défis</span></div>
+    </div>
+
+    <!-- Step panels -->
+    <div class="card" id="panel1">
+      <h2>Informations de l'exploitant</h2>
+      <p class="card-sub">Renseignez vos coordonnées pour identifier votre dossier</p>
+      <div class="grid2">
+        <div class="fg"><label>Prénom <span class="req">*</span></label><input id="prenom" placeholder="Ex : Amadou" /></div>
+        <div class="fg"><label>Nom <span class="req">*</span></label><input id="nom" placeholder="Ex : Oumarou" /></div>
+        <div class="fg"><label>Téléphone <span class="req">*</span></label><input id="telephone" type="tel" placeholder="+237 6XX XXX XXX" /></div>
+        <div class="fg"><label>Email</label><input id="email" type="email" placeholder="votre@email.com" /></div>
+      </div>
+    </div>
+
+    <div class="card" id="panel2" style="display:none">
+      <h2>Localisation & Exploitation</h2>
+      <p class="card-sub">Décrivez votre espace agricole et son emplacement géographique</p>
+      <div class="grid2">
+        <div class="fg"><label>Région <span class="req">*</span></label>
+          <select id="region">
+            <option value="">-- Choisir une région --</option>
+            <option>Adamaoua</option><option>Centre</option><option>Est</option>
+            <option>Extrême-Nord</option><option>Littoral</option><option>Nord</option>
+            <option>Nord-Ouest</option><option>Ouest</option><option>Sud</option><option>Sud-Ouest</option>
+          </select>
+        </div>
+        <div class="fg"><label>Commune / Arrondissement</label><input id="commune" placeholder="Ex : Ngaoundéré 1er" /></div>
+        <div class="fg"><label>Surface cultivée (ha) <span class="req">*</span></label><input id="surface" type="number" step="0.1" min="0.1" placeholder="Ex : 2.5" /></div>
+        <div class="fg"><label>Mode de tenure foncière</label>
+          <select id="tenure"><option value="">-- Choisir --</option><option>Propriétaire</option><option>Locataire</option><option>Héritage</option><option>Communautaire</option><option>Autre</option></select>
+        </div>
+        <div class="fg span2"><label>Système d'irrigation</label>
+          <div class="radio-grp" id="irrigation">
+            <div class="rdo" data-val="Pluvial">Pluvial</div>
+            <div class="rdo" data-val="Irrigation manuelle">Irrigation manuelle</div>
+            <div class="rdo" data-val="Pompe motrice">Pompe motrice</div>
+            <div class="rdo" data-val="Goutte-à-goutte">Goutte-à-goutte</div>
+            <div class="rdo" data-val="Mixte">Mixte</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="panel3" style="display:none">
+      <h2>Cultures & Production</h2>
+      <p class="card-sub">Détaillez vos activités agricoles et résultats de production</p>
+      <div class="grid1">
+        <div class="fg"><label>Cultures pratiquées <span class="req">*</span></label>
+          <div class="chk-grid" id="cultures">
+            <div class="chk" data-val="Maïs"><div class="chk-box">✓</div><span>Maïs</span></div>
+            <div class="chk" data-val="Riz"><div class="chk-box">✓</div><span>Riz</span></div>
+            <div class="chk" data-val="Manioc"><div class="chk-box">✓</div><span>Manioc</span></div>
+            <div class="chk" data-val="Sorgho"><div class="chk-box">✓</div><span>Sorgho</span></div>
+            <div class="chk" data-val="Arachide"><div class="chk-box">✓</div><span>Arachide</span></div>
+            <div class="chk" data-val="Soja"><div class="chk-box">✓</div><span>Soja</span></div>
+            <div class="chk" data-val="Coton"><div class="chk-box">✓</div><span>Coton</span></div>
+            <div class="chk" data-val="Tomate"><div class="chk-box">✓</div><span>Tomate</span></div>
+            <div class="chk" data-val="Oignon"><div class="chk-box">✓</div><span>Oignon</span></div>
+            <div class="chk" data-val="Autre"><div class="chk-box">✓</div><span>Autre</span></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="fg"><label>Expérience (années) <span class="req">*</span></label><input id="annees" type="number" min="0" placeholder="Ex : 12" /></div>
+          <div class="fg"><label>Production annuelle (tonnes)</label><input id="production" type="number" step="0.1" min="0" placeholder="Ex : 3.2" /></div>
+          <div class="fg"><label>Revenus annuels (FCFA)</label><input id="revenus" type="number" min="0" placeholder="Ex : 850000" /></div>
+          <div class="fg"><label>Emplois générés</label><input id="emplois" type="number" min="0" placeholder="Ex : 4" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="panel4" style="display:none">
+      <h2>Défis & Perspectives</h2>
+      <p class="card-sub">Identifiez vos obstacles principaux et vos besoins en accompagnement</p>
+      <div class="grid1">
+        <div class="fg"><label>Principaux défis <span class="req">*</span></label>
+          <div class="chk-grid" id="defis">
+            <div class="chk" data-val="Manque d'eau"><div class="chk-box">✓</div><span>Manque d'eau</span></div>
+            <div class="chk" data-val="Ravageurs"><div class="chk-box">✓</div><span>Ravageurs</span></div>
+            <div class="chk" data-val="Semences"><div class="chk-box">✓</div><span>Semences</span></div>
+            <div class="chk" data-val="Financement"><div class="chk-box">✓</div><span>Financement</span></div>
+            <div class="chk" data-val="Marchés"><div class="chk-box">✓</div><span>Marchés</span></div>
+            <div class="chk" data-val="Transport"><div class="chk-box">✓</div><span>Transport</span></div>
+            <div class="chk" data-val="Formation"><div class="chk-box">✓</div><span>Formation</span></div>
+            <div class="chk" data-val="Matériel"><div class="chk-box">✓</div><span>Matériel</span></div>
+            <div class="chk" data-val="Sols pauvres"><div class="chk-box">✓</div><span>Sols pauvres</span></div>
+            <div class="chk" data-val="Climat"><div class="chk-box">✓</div><span>Climat</span></div>
+          </div>
+        </div>
+        <div class="fg"><label>Formation agricole reçue ?</label>
+          <div class="radio-grp" id="formation">
+            <div class="rdo" data-val="Oui, récemment">Oui, récemment</div>
+            <div class="rdo" data-val="Oui, il y a longtemps">Oui, il y a longtemps</div>
+            <div class="rdo" data-val="Non, jamais">Non, jamais</div>
+            <div class="rdo" data-val="En cours">En cours</div>
+          </div>
+        </div>
+        <div class="fg"><label>Priorité absolue cette saison <span class="req">*</span></label><input id="priorite" placeholder="Ex : Obtenir des semences améliorées" /></div>
+        <div class="fg"><label>Commentaires additionnels</label><textarea id="commentaire" placeholder="Toute information utile à partager..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="form-nav">
+      <button class="btn btn-back" id="btn-back" onclick="stepBack()">← Retour</button>
+      <span class="step-counter" id="step-counter">Étape 1 / 4</span>
+      <button class="btn btn-next" id="btn-next" onclick="stepNext()">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ VIEW : SUCCESS ═══════════════ -->
+<div class="view" id="view-success">
+  <div class="main">
+    <div class="card fade success-wrap">
+      <div class="success-icon-wrap">✓</div>
+      <h2>Enquête soumise avec succès !</h2>
+      <p>Merci <strong id="s-name">—</strong> pour votre contribution.<br>Votre fiche a été enregistrée dans la base de données.</p>
+      <div class="ref-box">
+        <div class="ref-label">Numéro de référence</div>
+        <div class="ref-code" id="s-ref">—</div>
+      </div>
+      <div class="success-btns">
+        <button class="btn btn-new"  onclick="startForm()">+ Nouvelle enquête</button>
+        <button class="btn btn-next" onclick="showDashboard()">📊 Voir les données</button>
+        <button class="btn btn-back" onclick="showView('home')">🏠 Accueil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ VIEW : DASHBOARD ═══════════════ -->
+<div class="view" id="view-dashboard">
+  <div class="dash-wrap fade">
+    <div class="dash-top">
+      <div><h2>Tableau de bord</h2><p>Vue d'ensemble des données collectées</p></div>
+      <button class="btn btn-next" onclick="startForm()">+ Nouvelle enquête</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-v" id="k-total">—</div><div class="kpi-l">Enquêtes</div></div>
+      <div class="kpi"><div class="kpi-v" id="k-surface">—</div><div class="kpi-l">Hectares couverts</div></div>
+      <div class="kpi"><div class="kpi-v" id="k-regions">—</div><div class="kpi-l">Régions</div></div>
+      <div class="kpi"><div class="kpi-v" id="k-emplois">—</div><div class="kpi-l">Emplois recensés</div></div>
+      <div class="kpi"><div class="kpi-v" id="k-revenus">—</div><div class="kpi-l">Revenus moy. (FCFA)</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-head">
+        <h3>📋 Fiches collectées</h3>
+        <input class="search-inp" id="search-inp" placeholder="🔍 Rechercher..." oninput="filterTable()" />
+      </div>
+      <div id="table-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<footer>AgroSurvey Pro · TP INF232 EC2 · <span>Cameroun</span> · 2025</footer>
+
+<script>
+  /* ══════════════════════════════════════════
+     STATE
+  ══════════════════════════════════════════ */
+  const API = ''; // même origine Flask
+  let currentStep = 1;
+  let allEntries  = [];
+  let filteredEntries = [];
+
+  /* ══════════════════════════════════════════
+     VIEW ROUTING
+  ══════════════════════════════════════════ */
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+  }
+
+  function startForm() {
+    resetForm();
+    currentStep = 1;
+    renderStep(1);
+    showView('form');
+  }
+
+  async function showDashboard() {
+    showView('dashboard');
+    await loadStats();
+    await loadEntries();
+  }
+
+  /* ══════════════════════════════════════════
+     FORM STEP LOGIC
+  ══════════════════════════════════════════ */
+  function renderStep(s) {
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('panel' + i).style.display = (i === s) ? 'block' : 'none';
+      const el = document.getElementById('st' + i);
+      el.className = 'step-item' + (i === s ? ' active' : i < s ? ' done' : '');
+    }
+    document.getElementById('step-counter').textContent = `Étape ${s} / 4`;
+    document.getElementById('btn-back').textContent = s === 1 ? '🏠 Accueil' : '← Retour';
+    const nb = document.getElementById('btn-next');
+    if (s === 4) {
+      nb.className = 'btn btn-submit';
+      nb.innerHTML = '✅ Soumettre';
+      nb.onclick = submitForm;
+    } else {
+      nb.className = 'btn btn-next';
+      nb.innerHTML = 'Suivant →';
+      nb.onclick = stepNext;
+    }
+  }
+
+  function goStep(s) {
+    if (s >= currentStep) return;
+    currentStep = s;
+    renderStep(s);
+  }
+
+  function stepNext() {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < 4) { currentStep++; renderStep(currentStep); window.scrollTo(0,0); }
+  }
+
+  function stepBack() {
+    if (currentStep === 1) { showView('home'); return; }
+    currentStep--;
+    renderStep(currentStep);
+    window.scrollTo(0,0);
+  }
+
+  /* ══════════════════════════════════════════
+     VALIDATION
+  ══════════════════════════════════════════ */
+  function validateStep(s) {
+    clearErrors();
+    let ok = true;
+    if (s === 1) {
+      if (!v('prenom'))    { markErr('prenom', 'Requis'); ok = false; }
+      if (!v('nom'))       { markErr('nom', 'Requis');    ok = false; }
+      if (!v('telephone')) { markErr('telephone', 'Requis'); ok = false; }
+      const em = document.getElementById('email').value;
+      if (em && !/\S+@\S+\.\S+/.test(em)) { markErr('email', 'Format invalide'); ok = false; }
+    }
+    if (s === 2) {
+      if (!v('region'))  { markErr('region', 'Requis'); ok = false; }
+      if (!v('surface')) { markErr('surface', 'Requis'); ok = false; }
+    }
+    if (s === 3) {
+      if (!v('annees')) { markErr('annees', 'Requis'); ok = false; }
+      if (getChecked('cultures').length === 0) { showToast('Sélectionnez au moins une culture', 'err'); ok = false; }
+    }
+    if (s === 4) {
+      if (!v('priorite')) { markErr('priorite', 'Requis'); ok = false; }
+      if (getChecked('defis').length === 0) { showToast('Sélectionnez au moins un défi', 'err'); ok = false; }
+    }
+    return ok;
+  }
+
+  function v(id) { return document.getElementById(id).value.trim(); }
+  function markErr(id, msg) {
+    const el = document.getElementById(id);
+    el.classList.add('err');
+    const e = document.createElement('span');
+    e.className = 'err-msg'; e.textContent = '⚠ ' + msg;
+    el.parentNode.appendChild(e);
+  }
+  function clearErrors() {
+    document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+    document.querySelectorAll('.err-msg').forEach(el => el.remove());
+  }
+
+  /* ══════════════════════════════════════════
+     CHECKBOX / RADIO HELPERS
+  ══════════════════════════════════════════ */
+  function getChecked(containerId) {
+    return [...document.querySelectorAll(`#${containerId} .chk.on`)].map(el => el.dataset.val);
+  }
+  function getRadio(containerId) {
+    const on = document.querySelector(`#${containerId} .rdo.on`);
+    return on ? on.dataset.val : '';
+  }
+
+  // Init checkboxes
+  document.querySelectorAll('.chk').forEach(el => {
+    el.addEventListener('click', () => el.classList.toggle('on'));
+  });
+  // Init radios
+  document.querySelectorAll('.radio-grp').forEach(grp => {
+    grp.querySelectorAll('.rdo').forEach(rdo => {
+      rdo.addEventListener('click', () => {
+        grp.querySelectorAll('.rdo').forEach(r => r.classList.remove('on'));
+        rdo.classList.add('on');
+      });
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     RESET FORM
+  ══════════════════════════════════════════ */
+  function resetForm() {
+    ['prenom','nom','telephone','email','commune','surface','annees','production','revenus','emplois','priorite','commentaire'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    ['region','tenure'].forEach(id => document.getElementById(id).value = '');
+    document.querySelectorAll('.chk.on').forEach(el => el.classList.remove('on'));
+    document.querySelectorAll('.rdo.on').forEach(el => el.classList.remove('on'));
+    clearErrors();
+  }
+
+  /* ══════════════════════════════════════════
+     SUBMIT
+  ══════════════════════════════════════════ */
+  async function submitForm() {
+    if (!validateStep(4)) return;
+    const nb = document.getElementById('btn-next');
+    nb.disabled = true;
+    nb.innerHTML = '<span class="spinner"></span> Envoi...';
+
+    const payload = {
+      prenom:      v('prenom'),
+      nom:         v('nom'),
+      telephone:   v('telephone'),
+      email:       v('email'),
+      region:      document.getElementById('region').value,
+      commune:     v('commune'),
+      surface:     v('surface'),
+      tenure:      document.getElementById('tenure').value,
+      irrigation:  getRadio('irrigation'),
+      cultures:    getChecked('cultures'),
+      annees:      v('annees'),
+      production:  v('production'),
+      revenus:     v('revenus'),
+      emplois:     v('emplois'),
+      defis:       getChecked('defis'),
+      formation:   getRadio('formation'),
+      priorite:    v('priorite'),
+      commentaire: v('commentaire'),
+    };
+
+    try {
+      const res = await fetch(API + '/api/enquetes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+
+      document.getElementById('s-name').textContent = payload.prenom + ' ' + payload.nom;
+      document.getElementById('s-ref').textContent  = data.reference;
+      showView('success');
+      loadStats(); // refresh hero stats in background
+    } catch (err) {
+      showToast('Erreur : ' + err.message, 'err');
+      nb.disabled = false;
+      nb.className = 'btn btn-submit';
+      nb.innerHTML = '✅ Soumettre';
+      nb.onclick = submitForm;
+    }
+  }
+
+  /* ══════════════════════════════════════════
+     API CALLS
+  ══════════════════════════════════════════ */
+  async function loadStats() {
+    try {
+      const res  = await fetch(API + '/api/stats');
+      const data = await res.json();
+      setText('h-total',   data.total);
+      setText('h-surface', data.surface + ' ha');
+      setText('h-regions', data.regions);
+      setText('h-emplois', data.emplois);
+      setText('k-total',   data.total);
+      setText('k-surface', data.surface + ' ha');
+      setText('k-regions', data.regions);
+      setText('k-emplois', data.emplois);
+      setText('k-revenus', data.revenus_moy ? data.revenus_moy.toLocaleString('fr') : '—');
+    } catch {}
+  }
+
+  async function loadEntries(q = '') {
+    const url = API + '/api/enquetes?per=200' + (q ? '&q=' + encodeURIComponent(q) : '');
+    try {
+      const res  = await fetch(url);
+      const data = await res.json();
+      allEntries = data.enquetes || [];
+      renderTable(allEntries);
+    } catch {
+      document.getElementById('table-area').innerHTML = '<div class="table-empty"><div class="ei">⚠️</div>Impossible de charger les données</div>';
+    }
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search-inp').value.toLowerCase();
+    const filtered = allEntries.filter(e =>
+      (e.prenom + ' ' + e.nom + ' ' + e.region + ' ' + e.reference).toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  function renderTable(data) {
+    if (!data.length) {
+      document.getElementById('table-area').innerHTML = '<div class="table-empty"><div class="ei">🌾</div>Aucune fiche trouvée</div>';
+      return;
+    }
+    const rows = data.map(e => `
+      <tr>
+        <td><code style="font-size:.78rem;color:var(--amber)">${e.reference}</code></td>
+        <td><strong>${e.prenom} ${e.nom}</strong><br><span style="font-size:.73rem;color:var(--muted)">${e.telephone}</span></td>
+        <td>${e.region || '—'}</td>
+        <td>${e.surface ? e.surface + ' ha' : '—'}</td>
+        <td>${(e.cultures||[]).slice(0,2).map(c=>`<span class="tag">${c}</span>`).join('')}${(e.cultures||[]).length>2?`<span style="font-size:.72rem;color:var(--muted)"> +${e.cultures.length-2}</span>`:''}</td>
+        <td style="font-size:.78rem;color:var(--muted)">${e.date}</td>
+        <td><button class="btn-del" onclick="deleteEntry(${e.id})">✕</button></td>
+      </tr>`).join('');
+    document.getElementById('table-area').innerHTML = `
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Référence</th><th>Exploitant</th><th>Région</th><th>Surface</th><th>Cultures</th><th>Date</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  async function deleteEntry(id) {
+    if (!confirm('Supprimer cette fiche ?')) return;
+    try {
+      await fetch(API + '/api/enquetes/' + id, { method: 'DELETE' });
+      showToast('Fiche supprimée', 'ok');
+      await loadStats();
+      await loadEntries(document.getElementById('search-inp').value);
+    } catch { showToast('Erreur suppression', 'err'); }
+  }
+
+  /* ══════════════════════════════════════════
+     UTILS
+  ══════════════════════════════════════════ */
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function showToast(msg, type = 'ok') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    setTimeout(() => t.className = '', 3000);
+  }
+
+  /* ══════════════════════════════════════════
+     INIT
+  ══════════════════════════════════════════ */
+  loadStats();
+</script>
+</body>
+</html>
